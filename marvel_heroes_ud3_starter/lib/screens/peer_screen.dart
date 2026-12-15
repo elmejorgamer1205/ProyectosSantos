@@ -16,13 +16,20 @@ class _PeerScreenState extends State<PeerScreen> {
   String myIp = 'Iniciando receptor…';
   String received = 'Aún no se ha recibido ningún héroe.';
   String result = '';
+  HeroItem? receivedHero;
 
   @override
   void initState() {
     super.initState();
     selected = widget.catalog.firstOrNull?.id;
     service.start((id) {
-      if (mounted) setState(() => received = 'Recibido: $id');
+      if (mounted) {
+        setState(() {
+          received = 'Recibido: $id';
+          receivedHero =
+              widget.catalog.where((hero) => hero.id == id).firstOrNull;
+        });
+      }
     }).then((value) {
       if (mounted) setState(() => myIp = value);
     }).catchError((Object error) {
@@ -41,6 +48,7 @@ class _PeerScreenState extends State<PeerScreen> {
     final id = selected;
     if (id == null) return;
     setState(() => result = 'Enviando…');
+    receivedHero = widget.catalog.where((h) => h.id == id).firstOrNull;
     try {
       final confirmation = await service.send(ip.text, id);
       if (mounted) setState(() => result = confirmation);
